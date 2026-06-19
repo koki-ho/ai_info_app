@@ -9,8 +9,10 @@ def get_collector() -> ArticleCollector:
 
             return AnthropicCollector(model=settings.llm_model)
         case "gemini":
-            from app.llm.gemini_ import GeminiCollector
+            from app.llm.gemini_ import GeminiCollector, _DEFAULT_MODEL
 
-            return GeminiCollector(model=settings.llm_model)
+            # llm_model が Claude 用デフォルト値のままの場合は Gemini デフォルトへ差し替え
+            model = settings.llm_model if not settings.llm_model.startswith("claude-") else _DEFAULT_MODEL
+            return GeminiCollector(model=model)
         case _:
             raise ValueError(f"unknown LLM provider: {settings.llm_provider}")
