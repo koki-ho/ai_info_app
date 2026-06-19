@@ -17,6 +17,8 @@ _DEFAULT_MODEL = "gemini-2.0-flash"
 
 class GeminiCollector(ArticleCollector):
     def __init__(self, model: str = _DEFAULT_MODEL):
+        if model.startswith("claude-"):
+            model = _DEFAULT_MODEL
         from app.config import settings
         self.client = genai.Client(api_key=settings.gemini_api_key or None)
         self.model = model
