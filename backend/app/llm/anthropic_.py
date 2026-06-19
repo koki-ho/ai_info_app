@@ -17,7 +17,8 @@ _MAX_CONTINUATIONS = 5
 
 class AnthropicCollector(ArticleCollector):
     def __init__(self, model: str = "claude-opus-4-8"):
-        self.client = anthropic.AsyncAnthropic()  # ANTHROPIC_API_KEY を環境変数から
+        from app.config import settings
+        self.client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key or None)
         self.model = model
 
     async def collect(self, req: CollectionRequest) -> list[CollectedArticle]:
