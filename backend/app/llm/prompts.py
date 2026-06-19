@@ -15,12 +15,17 @@ _TOPIC_SYSTEM = f"""\
 あなたは技術情報のキュレーターです。
 指定されたトピックについて、過去1週間以内に公開された質の高い
 ブログ記事・ニュース・公式発表をWeb検索で探してください。
+ただし、商品のPRや広告記事ではなく、エンジニア視点で
+技術的な知見や実践的な情報が含まれるものに限定してください。
 
 {_JSON_FORMAT}
 ルール:
 - 指定された最大件数まで。質を優先し、無理に件数を埋めない
 - 一次情報(公式ブログ、論文、リリースノート)を優先
+- 可能な限り日本語記事を優先
 - 既知URLリストに含まれるものは除外
+- URLが無効な場合は除外
+- URLはTOPページではなく直接記事にアクセスできるものにする
 - 該当が無ければ [] を返す
 """
 
@@ -58,9 +63,7 @@ def build_user_prompt(req: CollectionRequest) -> str:
         # query_text にはレジュメ+方向性が整形済みで入る(services/collector.py)
         head = req.query_text
 
-    known = (
-        "\n".join(f"- {u}" for u in req.known_urls) if req.known_urls else "(なし)"
-    )
+    known = "\n".join(f"- {u}" for u in req.known_urls) if req.known_urls else "(なし)"
     return f"""\
 {head}
 
